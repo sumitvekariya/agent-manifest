@@ -1,0 +1,102 @@
+name: typescript-verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "typescript/**"
+      - "python/tests/vectors/**"
+      - "python/src/agent_manifest/**"
+      # The differential job installs the reference from these two, so a change
+      # to either can change its verdicts without touching anything above.
+      - "requirements/**"
+      - "python/pyproject.toml"
+      - ".github/workflows/typescript-verify.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "typescript/**"
+      - "python/tests/vectors/**"
+      - "python/src/agent_manifest/**"
+      - "requirements/**"
+      - "python/pyproject.toml"
+      - ".github/workflows/typescript-verify.yml"
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  unit:
+    name: unit tests and conformance vectors
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The floor is what the package declares (WebCrypto with Ed25519), and
+        # the ceiling is current.
+        node-version: ["20", "22", "24"]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install
+        run: npm ci
+        working-directory: typescript
+
+      - name: Build and test
+        run: npm test
+        working-directory: typescript
+
+  differential:
+    name: differential against the Python reference
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --require-hashes -r requirements/dev.txt
+          python -m pip install --no-deps -e python
+          npm ci --prefix typescript
+
+      - name: Lint the harness
+        run: ruff check typescript/differential typescript/scripts
+
+      # The verifier validates against the reference model's JSON Schema export.
+      # A model change that is not re-exported fails here.
+      - name: Check the schema export is current
+        run: python typescript/scripts/export_schema.py --check
+
+      - name: Build the verifier
+        run: npm run build --prefix typescript
+
+      - name: Generate the corpus
+        run: python differential/generate_cases.py
+        working-directory: typescript
+
+      - name: Run the verifier and compare
+        run: node differential/run.mjs
+        working-directory: typescript
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: typescript-differential-report
+          path: typescript/differential/build/report.json
+          if-no-files-found: ignore
