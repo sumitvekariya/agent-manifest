@@ -1,0 +1,35 @@
+{
+  "name": "@agentrust-io/agent-manifest-verify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript verifier for Agent Manifest, checked against the AM-VEC conformance vectors: WebCrypto only, no runtime dependencies.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "schema",
+    "scripts/embed-schema.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "generate": "node scripts/embed-schema.mjs",
+    "build": "npm run generate && tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}
