@@ -1,0 +1,22 @@
+{
+  "description": "Vectors in python/tests/vectors/index.json that this verifier does not run, each with the reason. tests/vectors.test.mjs fails if a vector in the index is neither run nor listed here, if an ID listed here is not in the index, or if a listed vector starts passing. Scope agreed on agentrust-io/agent-manifest#482.",
+  "not_run": {
+    "AM-VEC-004": "Revocation. This version takes no revocation store, so it cannot report REVOKED; every result carries a warning that revocation was not checked.",
+    "AM-VEC-019": "Signed delegation chain. This version does not evaluate delegation chains and reports any chain UNVERIFIABLE; this vector expects VALID.",
+    "AM-VEC-COSE-001": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-002": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-003": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-004": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-005": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-006": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-007": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-008": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-009": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-010": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-011": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-012": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-013": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-015": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482.",
+    "AM-VEC-COSE-016": "v0.2 COSE_Sign1 envelope. The COSE path is the second step of #482."
+  }
+}
