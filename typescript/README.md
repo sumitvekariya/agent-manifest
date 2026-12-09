@@ -98,6 +98,7 @@ npm test
 - `tests/not-run.json` lists the vectors not run, with a reason each. The suite fails if a vector in the index is neither run nor listed, if a listed ID leaves the index, or if a listed vector starts passing.
 - `tests/canonicalize.test.mjs` ports `python/tests/test_canonicalize.py`, one test per Python test, under the same names.
 - `tests/units.test.mjs` and `tests/verify.test.mjs` cover the schema gate, the timestamp readers and the capability gaps.
+- `tests/scan-subject-binding.test.mjs` runs cases `c1` and `c1b` of the vendored `scan-subject-binding-v0` fixture, as `python/tests/test_poisoning_scan.py` does. The fixture is outside `index.json`, so these two are counted apart from the AM-VEC vectors. The test also checks the fixture's bytes against the digest in its README.
 - `tests/differential.test.mjs` covers the comparison rules of the differential run, described below.
 
 ## Differential run

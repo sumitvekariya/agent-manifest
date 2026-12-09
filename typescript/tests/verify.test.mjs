@@ -9,27 +9,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { signingPreImage, UnsupportedInputError, verifyManifest } from "../dist/index.js";
+import { UnsupportedInputError, verifyManifest } from "../dist/index.js";
+import { signWithTestKey } from "./signing.mjs";
 
 const VECTORS_DIR = new URL("../../python/tests/vectors/", import.meta.url);
 const vector = (id) => JSON.parse(readFileSync(fileURLToPath(new URL(`${id}.json`, VECTORS_DIR)), "utf8"));
 const base = vector("AM-VEC-001");
 
-const SEED = Uint8Array.from({ length: 32 }, (_, i) => i);
-const PKCS8_PREFIX = Uint8Array.from(Buffer.from("302e020100300506032b657004220420", "hex"));
-const signingKey = await crypto.subtle.importKey(
-  "pkcs8",
-  Uint8Array.from([...PKCS8_PREFIX, ...SEED]),
-  { name: "Ed25519" },
-  false,
-  ["sign"],
-);
-
-async function sign(manifest) {
-  const signature = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, signingKey, signingPreImage(manifest)));
-  manifest.signature = { ...base.manifest.signature, signature_value: Buffer.from(signature).toString("base64url") };
-  return manifest;
-}
+const sign = (manifest) => signWithTestKey(manifest, base.manifest.signature);
 
 /** AM-VEC-001's manifest with *changes* applied, re-signed. */
 async function signed(changes = {}) {
