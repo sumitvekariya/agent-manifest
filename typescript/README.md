@@ -98,6 +98,7 @@ npm test
 - `tests/not-run.json` lists the vectors not run, with a reason each. The suite fails if a vector in the index is neither run nor listed, if a listed ID leaves the index, or if a listed vector starts passing.
 - `tests/canonicalize.test.mjs` ports `python/tests/test_canonicalize.py`, one test per Python test, under the same names.
 - `tests/units.test.mjs` and `tests/verify.test.mjs` cover the schema gate, the timestamp readers and the capability gaps.
+- `tests/differential.test.mjs` covers the comparison rules of the differential run, described below.
 
 ## Differential run
 
@@ -106,6 +107,9 @@ The vectors assert a few fields each. The differential run compares whole result
 ```
 python differential/generate_cases.py
 node differential/run.mjs
+node differential/controls.mjs
 ```
 
 On the current tree: 11,070 cases, 10,624 identical in the overall result, the three `*_verified` flags, every `fields_verified` entry and the mismatch field names. The other 446 fall in two declared classes, delegation chains (310) and ML-DSA-65 (136), both listed above. The run fails on any difference outside those classes, and on any `VALID` here where the reference says otherwise.
+
+A case in a declared class is not excused from comparison. For each class, `differential/compare.mjs` derives from the reference's result the exact result this verifier must return: for a delegation chain, `delegation_chain: UNVERIFIABLE`, no mismatch recorded for the chain, and the overall result that follows; for ML-DSA-65, no `signature` mismatch, and `UNVERIFIABLE` when that was the only one. Every other member is compared as usual, so a wrong `signature_verified` on a delegation case fails the run. `differential/controls.mjs` checks this on the corpus: it changes one member of an accepted result at a time and requires the comparison to refuse each. `tests/differential.test.mjs` tests the same rules without the corpus.
